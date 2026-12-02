@@ -14,12 +14,12 @@
         "capabilities": [],
         "actions": []
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/forest-piano.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/forest-piano.discore-extension",
       "sha256": "95b0300c0d7704ba15b0dfb903dc5a3afbff37ff5acf39831c472be591fe4c4f",
       "download_bytes": 6452656,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/forest-piano.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/forest-piano.png",
         "sha256": "f3e8df1046c03eeed4a477530c5dec114ee582caa0ec4bb28e24b4131b8ce29f",
         "download_bytes": 147517
       }
@@ -35,12 +35,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/forest.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/forest.discore-extension",
       "sha256": "632041b8dc47854ad0e591f5d0fbf0a2df5568c9a872690376c1748e90020498",
       "download_bytes": 981,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/forest.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/forest.png",
         "sha256": "a55d6c1dedee9e9696bd7a634aca41977f20eb428580d32da12a0dc477b543a9",
         "download_bytes": 66398
       }
@@ -56,12 +56,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/golden.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/golden.discore-extension",
       "sha256": "c5ac3af78b1d2b7010d96a74928e59c083eddd5152deecd9668504189cdb0580",
       "download_bytes": 1209,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/golden.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/golden.png",
         "sha256": "1e9df1eaf7fe9906d9088924403f8cf4f4cd71527ce0af97681c600704536a1b",
         "download_bytes": 66164
       }
@@ -77,12 +77,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/katana.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/katana.discore-extension",
       "sha256": "7bcf1e3f17130a8d5b3ed5bdb9f3f88afb787f4ec378fe9429e172d9e20c23a1",
       "download_bytes": 677,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/katana.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/katana.png",
         "sha256": "693726039bd2edac1d44bdaa624c7b2bb3cf3e5245b87316a925418902097b06",
         "download_bytes": 66257
       }
@@ -98,12 +98,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/latte.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/latte.discore-extension",
       "sha256": "73912b060ef91ec174bdf9dfc71995f960bb1b91e047814f8dcd77706b300a4a",
       "download_bytes": 979,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/latte.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/latte.png",
         "sha256": "3c0a7016eb6994d1be6fb27368a06cd717657f4a042db7647255d7cbd6387275",
         "download_bytes": 65904
       }
@@ -119,12 +119,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/midnight.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/midnight.discore-extension",
       "sha256": "2154cf2b720a9adabe7b940c25215dd20ffc71c4b624a07a976ba847a6bd39de",
       "download_bytes": 985,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/midnight.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/midnight.png",
         "sha256": "81eb4c6bd634cc7e624a7d9714ae2503e8e05260470b7ff0af63daa3e0a98c16",
         "download_bytes": 65740
       }
@@ -140,12 +140,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/obsidian.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/obsidian.discore-extension",
       "sha256": "c390494a6edfbfe76c07229d9be714cbdb66f637ae39fa002b6680b9f75aa790",
       "download_bytes": 1244,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/obsidian.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/obsidian.png",
         "sha256": "8860202e554147302139d5664714d65bdf6b94e8729228d4937a25c55f405588",
         "download_bytes": 66162
       }
@@ -161,12 +161,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/ocean.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/ocean.discore-extension",
       "sha256": "56cb6ab3d4240f1c11f2adda00d3d89f1889a8abafa3a178ff1a0b85eb851496",
       "download_bytes": 645,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/ocean.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/ocean.png",
         "sha256": "7fd9532d983c52ec9f86a345d23e2c6822597ca29a34833958be816e0bcc1913",
         "download_bytes": 85376
       }
@@ -182,12 +182,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/rose.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/rose.discore-extension",
       "sha256": "860c827fb52555fae8fef33f64a6f859e620d799704a1793c9204eeb146c8688",
       "download_bytes": 977,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/rose.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/rose.png",
         "sha256": "c5b3380a76863535afb52314db03240cf86f481e7805f73ac3cd6789a404980b",
         "download_bytes": 65114
       }
@@ -205,12 +205,12 @@
         "capabilities": [],
         "actions": []
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/soft-white.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/soft-white.discore-extension",
       "sha256": "064cccb32923f3419bfb6103ea44b32b2550779faa6acafff2f23bf25d22daee",
       "download_bytes": 5860517,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/soft-white.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/soft-white.png",
         "sha256": "dbe0d64360c5eba021b03122cae6776a9f05585f5335c47580684e7d3ac73e60",
         "download_bytes": 110890
       }
@@ -226,12 +226,12 @@
         "source": "https://github.com/YousefMohiey/Discore",
         "kind": "theme"
       },
-      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/themes/teal.discore-extension",
+      "release_url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/themes/teal.discore-extension",
       "sha256": "8e963e7fca7a829027ade27aba5a1d5dd8f4b8e17785d6af180e49061bbc51a0",
       "download_bytes": 1233,
-      "source_commit": "2df029343394b9cda3a84bb58f485ce7f5326f5c",
+      "source_commit": "3b9799f2c90a89455a2f66774e2289d3444d59c3",
       "preview": {
-        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/2df029343394b9cda3a84bb58f485ce7f5326f5c/extensions/previews/teal.png",
+        "url": "https://raw.githubusercontent.com/YousefMohiey/Discore/3b9799f2c90a89455a2f66774e2289d3444d59c3/extensions/previews/teal.png",
         "sha256": "07f686309198ce01ddf28bbc9e1d07b91fac27949e4e4c769c3c88e084b6c36c",
         "download_bytes": 65843
       }
