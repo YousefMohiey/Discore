@@ -1,0 +1,157 @@
+name: Release
+run-name: ${{ inputs.channel || 'nightly' }} release by @${{ github.actor }}
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Release channel
+        type: choice
+        options: [nightly, production]
+        default: nightly
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_CHANNEL: ${{ inputs.channel || 'nightly' }}
+
+concurrency:
+  group: discore-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.2
+      - run: bun install --cwd .github/release --frozen-lockfile --ignore-scripts
+      - run: bun .github/release/check.mjs
+      - name: Calculate semantic version and notes
+        id: version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun .github/release/release.mjs plan
+      - name: Apply planned version to manifests
+        if: steps.version.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 .github/release/version.py "$VERSION"
+      - uses: actions/upload-artifact@v7.0.1
+        if: steps.version.outputs.release == 'true'
+        with:
+          name: release-manifests
+          path: |
+            Cargo.toml
+            Cargo.lock
+            fuzz/Cargo.lock
+            target/release-plan.json
+          if-no-files-found: error
+          retention-days: 14
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      PACKAGE_ROOT: dist
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: release-manifests
+          path: .
+      - uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: rustfmt, clippy
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        run: choco install nsis --no-progress -y
+      - name: Offline checks
+        run: cargo xtask check
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.2
+      - run: bun tests/login-handoff.cjs
+      - name: Package app
+        run: |
+          cargo xtask package
+          mkdir release-assets
+          echo "ASSET=discore-$TAG-$RUNNER_OS-$RUNNER_ARCH" >> "$GITHUB_ENV"
+      - name: Archive Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "$env:PACKAGE_ROOT/*" -DestinationPath "release-assets/$env:ASSET.zip"
+          $installer = Get-ChildItem -Path "dist-installer/*-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($installer) {
+            Copy-Item -LiteralPath $installer.FullName -Destination "release-assets/$env:ASSET-Setup.exe"
+          }
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: ${{ env.ASSET }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.2
+      - run: bun install --cwd .github/release --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: release-manifests
+          path: .
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          pattern: discore-*
+          path: release-assets
+          merge-multiple: true
+      - name: Checksums
+        working-directory: release-assets
+        run: sha256sum ./* > SHA256SUMS.txt
+      - name: Commit versions and publish semantic release with notes and assets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun .github/release/release.mjs publish

@@ -1,0 +1,10 @@
+/.envrc
+/.direnv/
+/result
+/result-*
+/target/
+/dist/
+/dist-installer/
+.DS_Store
+node_modules/
+__pycache__/
