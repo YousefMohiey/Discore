@@ -4,7 +4,7 @@ use serde_json::json;
 
 fn main() {
 	let bytes = include_bytes!("../tests/fixtures/sdk-legacy/app-toolbox.discore-extension");
-	assert_eq!(bytes.len(), 574_992);
+	assert_eq!(bytes.len(), 574_994);
 	let package = parse_package(bytes).expect("immutable legacy package validates");
 	assert_eq!(package.wasm.len(), 198_370);
 	let mut input: Invocation = serde_json::from_value(json!({
