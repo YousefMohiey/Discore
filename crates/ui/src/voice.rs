@@ -648,20 +648,28 @@ impl MessagingUi {
 		}
 		channel_marks::paint(ui.painter(), access, row, glyph, text_color, !locked);
 		let marks = channel_marks::trailing(access);
-		let occupancy = channel.user_limit.map(|limit| {
-			let people = state
-				.voice
-				.roster
-				.iter()
-				.filter(|r| r.channel == channel.id)
-				.count();
-			(people, limit)
-		});
+		// Discord shows how many people are connected before this device joins. Count each
+		// account once even when a stale stream row and a voice row both name the streamer.
+		let people = state
+			.voice
+			.roster
+			.iter()
+			.filter(|r| r.channel == channel.id)
+			.map(|r| r.participant.user)
+			.collect::<std::collections::BTreeSet<_>>()
+			.len();
+		let occupancy = channel.user_limit.map(|limit| (people, limit));
 		let limit_width = if occupancy.is_some() { 56.0 } else { 0.0 };
 		let elapsed_width = if elapsed.is_some() { 64.0 } else { 0.0 };
+		let people_width = if occupancy.is_none() && people > 0 {
+			20.0
+		} else {
+			0.0
+		};
 		let badge_width = if count > 0 { 34.0 } else { 0.0 };
 		let name_width =
-			(row.width() - 40.0 - limit_width - elapsed_width - badge_width - marks).max(10.0);
+			(row.width() - 40.0 - limit_width - elapsed_width - people_width - badge_width - marks)
+				.max(10.0);
 		let mut name_job = egui::text::LayoutJob::simple_singleline(
 			channel.name.clone(),
 			egui::FontId::new(15.0, design::medium_family(ui.ctx())),
@@ -693,6 +701,16 @@ impl MessagingUi {
 				elapsed,
 				egui::FontId::monospace(11.0),
 				text_color,
+			);
+		}
+		if people_width > 0.0 {
+			ui.painter().text(
+				row.right_center()
+					- egui::vec2(8.0 + marks + limit_width + elapsed_width + badge_width, 0.0),
+				egui::Align2::RIGHT_CENTER,
+				people.to_string(),
+				egui::FontId::proportional(12.0),
+				colors.muted,
 			);
 		}
 		if count > 0 {

@@ -1,7 +1,7 @@
 //! User settings modal in Discord's layout: a sidebar of pages on the left, the selected page
 //! on the right, and a round close control with its Escape hint.
 use crate::{MessagingUi, design, i18n::Language, icons};
-use client_core::State;
+use client_core::{Command, State};
 use egui::RichText;
 
 #[derive(Default)]
@@ -25,6 +25,8 @@ enum Page {
 	Appearance,
 	Chat,
 	MessagingPermissions,
+	/// Blocked and ignored accounts, moved out of the Friends tabs.
+	Privacy,
 	Notifications,
 	/// Discord's Registered Games: activity sharing, the current game and Added Games.
 	Activity,
@@ -39,10 +41,11 @@ enum Page {
 }
 impl Page {
 	/// Every page in sidebar order; the narrow-window page picker lists them the same way.
-	const ALL: [Self; 15] = [
+	const ALL: [Self; 16] = [
 		Self::Account,
 		Self::Profile,
 		Self::MessagingPermissions,
+		Self::Privacy,
 		Self::Storage,
 		Self::Appearance,
 		Self::Chat,
@@ -65,6 +68,7 @@ impl Page {
 				Self::Account,
 				Self::Profile,
 				Self::MessagingPermissions,
+				Self::Privacy,
 				Self::Storage,
 			],
 		),
@@ -105,6 +109,7 @@ impl Page {
 			Self::Appearance => "page-appearance",
 			Self::Chat => "page-chat",
 			Self::MessagingPermissions => "page-messaging-permissions",
+			Self::Privacy => "friends-blocked-ignored",
 			Self::Notifications => "page-notifications",
 			Self::Activity => "page-registered-games",
 			Self::Voice => "page-voice",
@@ -127,6 +132,7 @@ impl Page {
 			Self::Appearance => "description-appearance",
 			Self::Chat => "description-chat",
 			Self::MessagingPermissions => "description-messaging-permissions",
+			Self::Privacy => "friends-blocked-help",
 			Self::Notifications => "description-notifications",
 			Self::Activity => "description-registered-games",
 			Self::Voice => "description-voice",
@@ -156,6 +162,7 @@ impl Page {
 			Self::MessagingPermissions => {
 				"messaging permissions spam filters direct messages dm friend requests personalized connected games"
 			}
+			Self::Privacy => "privacy blocked ignored block ignore users",
 			Self::Notifications => {
 				"notifications desktop system alerts overview sounds badges message ring idle away afk timeout lock locked phone mobile push"
 			}
@@ -524,6 +531,7 @@ impl MessagingUi {
 									Page::MessagingPermissions => {
 										self.messaging_permissions_settings(ui, state, commands)
 									}
+									Page::Privacy => self.privacy_settings(ui, state, commands),
 									Page::Notifications => {
 										self.notification_settings(ui, state.demo)
 									}
@@ -1428,6 +1436,68 @@ impl MessagingUi {
 		});
 		ui.add_space(24.0);
 		self.registered_games_settings(ui, state.demo);
+	}
+
+	/// Blocked and ignored accounts live here now instead of a Friends tab.
+	fn privacy_settings(
+		&mut self,
+		ui: &mut egui::Ui,
+		state: &mut State,
+		commands: &mut Vec<Command>,
+	) {
+		let colors = design::palette(ui);
+		let rows: Vec<_> = state.restricted_users().cloned().collect();
+		design::group(ui, &self.language.text("friends-blocked-ignored"), |ui| {
+			if !state.restricted_users_known() {
+				design::hint(ui, &self.language.text("friends-blocked-unavailable"));
+				return;
+			}
+			if rows.is_empty() {
+				design::hint(ui, &self.language.text("friends-no-blocked"));
+				return;
+			}
+			design::hint(ui, &self.language.text("friends-blocked-help"));
+			for (user, username, ignored) in rows {
+				let name = state.user_display_name(&user).to_owned();
+				ui.horizontal(|ui| {
+					self.avatars.show(ui, &user, 32.0, state.demo);
+					ui.vertical(|ui| {
+						ui.spacing_mut().item_spacing.y = 1.0;
+						ui.label(design::semibold(ui, &name, 14.0).color(colors.text_strong));
+						ui.label(
+							RichText::new(format!(
+								"@{username} · {}",
+								self.language.text(if ignored {
+									"friends-ignored"
+								} else {
+									"friends-blocked"
+								})
+							))
+							.size(12.0)
+							.color(colors.muted),
+						);
+					});
+					ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+						let label = self.language.text(if ignored {
+							"profiles-unignore"
+						} else {
+							"profiles-more-menu-unblock"
+						});
+						if design::button(ui, &label, design::ButtonKind::Outline).clicked() {
+							let command = if ignored {
+								state.set_user_ignored(user.id, false)
+							} else {
+								state.set_user_blocked(user.id, false)
+							};
+							if let Some(command) = command {
+								commands.push(command);
+							}
+						}
+					});
+				});
+				design::card_divider(ui);
+			}
+		});
 	}
 
 	fn storage_page(&mut self, ui: &mut egui::Ui, state: &State) {

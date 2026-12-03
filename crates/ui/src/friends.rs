@@ -1366,7 +1366,6 @@ impl MessagingUi {
 						(Tab::Online, language.text("friends-online")),
 						(Tab::All, language.text("friends-all")),
 						(Tab::Pending, language.text("friends-pending")),
-						(Tab::Restricted, language.text("friends-blocked-ignored")),
 						(Tab::Add, language.text("friends-add")),
 					] {
 						let count = (tab == Tab::Pending)

@@ -134,7 +134,8 @@ impl ChannelMenu {
 		)
 		.show(|ui| {
 			ui.set_width(232.0);
-			ui.spacing_mut().button_padding = egui::vec2(12.0, 8.0);
+			ui.spacing_mut().button_padding = egui::vec2(8.0, 3.0);
+			ui.spacing_mut().item_spacing.y = 2.0;
 			let available = (state.demo || state.gateway_connected)
 				&& !state.channel_action_pending()
 				&& state.can_view(channel.id);
@@ -348,7 +349,8 @@ impl ChannelMenu {
 		)
 		.show(|ui| {
 			ui.set_width(232.0);
-			ui.spacing_mut().button_padding = egui::vec2(12.0, 8.0);
+			ui.spacing_mut().button_padding = egui::vec2(8.0, 3.0);
+			ui.spacing_mut().item_spacing.y = 2.0;
 			crate::extensions_ui::context_menu_items(
 				ui,
 				extensions::MenuTarget::Server {
@@ -1376,7 +1378,7 @@ pub(super) fn row(ui: &mut egui::Ui, label: &str, enabled: bool, danger: bool) -
 			} else {
 				colors.text
 			}))
-			.min_size(egui::vec2(ui.available_width(), 34.0))
+			.min_size(egui::vec2(ui.available_width(), 28.0))
 			.frame_when_inactive(false)
 			.corner_radius(4),
 	)

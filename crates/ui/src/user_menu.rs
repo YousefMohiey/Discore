@@ -204,7 +204,9 @@ pub(super) fn contents(
 ) {
 	let colors = crate::design::palette(ui);
 	ui.set_min_width(200.0);
-	ui.spacing_mut().button_padding = egui::vec2(8.0, 6.0);
+	// Discord's user menu is compact; tall rows forced the whole menu into a scroll area.
+	ui.spacing_mut().button_padding = egui::vec2(8.0, 3.0);
+	ui.spacing_mut().item_spacing.y = 1.0;
 	if !user.webhook {
 		let channel = place.channel(state).and_then(|id| state.channel(id));
 		let mut targets = vec![extensions::MenuTarget::User {
@@ -230,14 +232,6 @@ pub(super) fn contents(
 		ui.close();
 	}
 	if !user.webhook
-		&& ui
-			.button(crate::i18n::translate("profiles-view-full-profile"))
-			.clicked()
-	{
-		profile.open_full(user.clone());
-		ui.close();
-	}
-	if !user.webhook
 		&& state.selected.is_some_and(|id| {
 			state
 				.channel(id)
@@ -249,14 +243,12 @@ pub(super) fn contents(
 		*action = Some(Action::Mention(user.clone()));
 		ui.close();
 	}
-	if !user.webhook {
-		crate::profiles::copy_username_button(ui, state, user);
-		if let Some(guild) = state
+	if !user.webhook
+		&& let Some(guild) = state
 			.selected
 			.and_then(|id| state.channel(id).and_then(|channel| channel.guild))
-		{
-			roles_menu(ui, state, guild, user.id, action);
-		}
+	{
+		roles_menu(ui, state, guild, user.id, action);
 	}
 	if user.webhook || state.user.as_ref().is_some_and(|own| own.id == user.id) {
 		return;

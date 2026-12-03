@@ -697,10 +697,33 @@ impl MessagingUi {
 					}
 				}
 			}
-			let mut participants = BTreeMap::<Id, Vec<_>>::new();
-			for entry in &state.voice.roster {
-				if Some(entry.guild) == self.guild {
-					participants.entry(entry.channel).or_default().push(entry);
+			let mut participants =
+				BTreeMap::<Id, Vec<(usize, &client_core::voice::RosterEntry)>>::new();
+			for (index, entry) in state.voice.roster.iter().enumerate() {
+				if Some(entry.guild) != self.guild {
+					continue;
+				}
+				let rows = participants.entry(entry.channel).or_default();
+				// A guild stream state and a stream event can arrive as separate roster rows.
+				// Discord lists the person once, with the live badge, so keep the streaming row.
+				match rows
+					.iter_mut()
+					.find(|(_, known)| known.participant.user == entry.participant.user)
+				{
+					Some((known, previous))
+						if entry.participant.streaming && !previous.participant.streaming =>
+					{
+						*known = index;
+						*previous = entry;
+					}
+					Some(_) => {}
+					None => rows.push((index, entry)),
+				}
+			}
+			let mut participant_index = BTreeMap::new();
+			for (channel, entries) in &participants {
+				for (index, entry) in entries {
+					participant_index.insert((*channel, entry.participant.user), *index);
 				}
 			}
 			let mut rows = Vec::with_capacity(channel_rows.len() + state.voice.roster.len());
@@ -711,7 +734,11 @@ impl MessagingUi {
 				};
 				rows.push(row);
 				if let Some(entries) = channel.and_then(|id| participants.remove(&id)) {
-					rows.extend(entries.into_iter().map(Row::Participant));
+					rows.extend(
+						entries
+							.into_iter()
+							.map(|(_, entry)| Row::Participant(entry)),
+					);
 				}
 			}
 			// Rosters lift their channels out of the tree, so each id appears once.
@@ -722,13 +749,6 @@ impl MessagingUi {
 					Row::Channel(channel, ..) if !voice_lane(channel.kind) => Some(channel.id),
 					_ => None,
 				}));
-			let participants: BTreeMap<_, _> = state
-				.voice
-				.roster
-				.iter()
-				.enumerate()
-				.map(|(i, p)| ((p.channel, p.participant.user), i))
-				.collect();
 			self.channel_cache.rows = rows
 				.into_iter()
 				.map(|row| match row {
@@ -743,7 +763,7 @@ impl MessagingUi {
 						nested,
 					),
 					Row::Participant(p) => {
-						CachedRow::Participant(participants[&(p.channel, p.participant.user)])
+						CachedRow::Participant(participant_index[&(p.channel, p.participant.user)])
 					}
 				})
 				.collect();
@@ -1214,8 +1234,12 @@ impl MessagingUi {
 										self.avatars.show(&mut inner, user, 32.0, state.demo);
 									let (status, _, _, clients) =
 										crate::profiles::presence(state, user.id, None);
+									// A one-to-one DM always has a status: a missing direct
+									// presence means offline, even when the bounded presence
+									// store is lossy. Discord draws the same offline badge here.
 									let status =
-										crate::profiles::shown_status(state, user.id, status);
+										crate::profiles::shown_status(state, user.id, status)
+											.or_else(|| (channel.kind == 1).then_some("offline"));
 									if channel.kind == 1
 										&& state
 											.direct_typing(channel.id, std::time::Instant::now())
