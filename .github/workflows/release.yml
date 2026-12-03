@@ -2,15 +2,13 @@ name: Release
 run-name: ${{ inputs.channel || 'nightly' }} release by @${{ github.actor }}
 
 on:
-  schedule:
-    - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
       channel:
         description: Release channel
         type: choice
-        options: [nightly, production]
-        default: nightly
+        options: [production, nightly]
+        default: production
         required: true
 
 permissions:
