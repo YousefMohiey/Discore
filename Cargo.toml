@@ -4,7 +4,7 @@ default-members = ["apps/desktop"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT OR Apache-2.0"
@@ -61,11 +61,12 @@ global-hotkey = "=0.8.0"
 unsafe_code = "forbid"
 
 [profile.release]
-# Fat LTO inlines across the bundled C libraries (libopus, sqlite, sonora) and drops their
-# unused code; stripping the symbol table removes the 7-8 MB `__LINKEDIT`/`.symtab` from the
-# shipped binary. Line tables still land in the split debug file for symbolicating crashes.
-lto = "fat"
-codegen-units = 1
+# Thin LTO keeps cross-crate inlining while parallelizing the link and using a fraction of the
+# RAM fat LTO needs on a 16-core desktop. More codegen units also shorten local release builds;
+# stripping still removes the 7-8 MB `__LINKEDIT`/`.symtab` from the shipped binary. Line tables
+# land in the split debug file for symbolicating crashes.
+lto = "thin"
+codegen-units = 16
 strip = "symbols"
 debug = "line-tables-only"
 
