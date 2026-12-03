@@ -284,21 +284,22 @@ fn paint_folder_tile(
 	}
 }
 
+/// `streaming` selects one row of the rail tooltip: `None` is any participant, `Some(false)`
+/// the people only in voice, `Some(true)` the streamers. A streamer must not appear in both.
 fn guild_voice(
 	state: &State,
 	guild: Id,
-	streaming: bool,
+	streaming: Option<bool>,
 ) -> impl Clone + Iterator<Item = &client_core::voice::RosterEntry> {
-	state
-		.voice
-		.roster
-		.iter()
-		.filter(move |entry| entry.guild == guild && (!streaming || entry.participant.streaming))
+	state.voice.roster.iter().filter(move |entry| {
+		entry.guild == guild
+			&& streaming.is_none_or(|streaming| entry.participant.streaming == streaming)
+	})
 }
 
 impl MessagingUi {
 	fn guild_rail_name(&mut self, response: &egui::Response, state: &State, guild: &model::Guild) {
-		let voice = guild_voice(state, guild.id, false);
+		let voice = guild_voice(state, guild.id, None);
 		if voice.clone().next().is_none() {
 			design::rail_name(response, &guild.name);
 			return;
@@ -323,7 +324,10 @@ impl MessagingUi {
 			.show(|ui| {
 				ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
 				ui.label(design::semibold(ui, &guild.name, 14.0));
-				for (icon, streaming) in [(Icon::Speaker, false), (Icon::ScreenShare, true)] {
+				for (icon, streaming) in [
+					(Icon::Speaker, Some(false)),
+					(Icon::ScreenShare, Some(true)),
+				] {
 					let entries = guild_voice(state, guild.id, streaming);
 					if entries.clone().next().is_none() {
 						continue;
