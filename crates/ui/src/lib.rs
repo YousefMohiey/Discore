@@ -5431,7 +5431,7 @@ impl MessagingUi {
 		match action {
 			// The panel closes from its header button, not from the card.
 			None | Some(profiles::Action::Close) => {}
-			Some(action) => self.profile_action(ctx, state, commands, recipient, None, action),
+			Some(action) => self.profile_action(ctx, state, commands, recipient, action),
 		}
 		// After the card's action, so a popout it opened keeps the single profile slot.
 		if self.profile.open_user().is_none() {
@@ -5453,7 +5453,6 @@ impl MessagingUi {
 		state: &mut State,
 		commands: &mut Vec<Command>,
 		user: &model::User,
-		profile_guild: Option<Id>,
 		action: profiles::Action,
 	) {
 		match action {
@@ -5555,11 +5554,6 @@ impl MessagingUi {
 			}
 			profiles::Action::SaveBadges(settings) => {
 				if let Some(command) = state.save_badge_settings(settings) {
-					commands.push(command);
-				}
-			}
-			profiles::Action::Retry => {
-				if let Some(command) = state.request_profile(user.id, profile_guild) {
 					commands.push(command);
 				}
 			}
@@ -7142,7 +7136,7 @@ impl MessagingUi {
 				&mut self.profile,
 			);
 			if let Some(action) = action {
-				self.profile_action(&ctx, state, &mut commands, &user, profile_guild, action);
+				self.profile_action(&ctx, state, &mut commands, &user, action);
 			}
 			if self.drain_profile(state, &mut commands)
 				&& let Some(user) = self.profile.open_user().cloned()
@@ -9087,7 +9081,7 @@ mod composer_tests {
 					grid: attachments::PixelGrid::Declared,
 				}
 			};
-			view.profile_action(&ctx, state, &mut Vec::new(), &user, None, action);
+			view.profile_action(&ctx, state, &mut Vec::new(), &user, action);
 			settle(view, state);
 			assert!(view.profile_image.is_some());
 		};
@@ -11072,7 +11066,6 @@ mod composer_tests {
 			&mut state,
 			&mut commands,
 			&user,
-			None,
 			profiles::Action::OpenDirect(user.clone()),
 		);
 		assert_eq!(state.selected, Some(Id(22)));
@@ -11151,7 +11144,6 @@ mod composer_tests {
 			&mut state,
 			&mut commands,
 			&user,
-			None,
 			join,
 		);
 		assert!(commands.is_empty() && state.voice.active.is_none());
@@ -11168,7 +11160,6 @@ mod composer_tests {
 			&mut state,
 			&mut commands,
 			&user,
-			None,
 			profiles::Action::JoinVoice {
 				guild: Id(10),
 				channel: Id(25),
@@ -11237,7 +11228,6 @@ mod composer_tests {
 			&mut state,
 			&mut commands,
 			&user,
-			None,
 			profiles::Action::OpenDirect(user.clone()),
 		);
 		assert_eq!(state.selected, Some(Id(22)));
@@ -11284,7 +11274,6 @@ mod composer_tests {
 			&mut state,
 			&mut vec![],
 			&user,
-			None,
 			profiles::Action::OpenDirect(user.clone()),
 		);
 		assert_eq!(state.selected, Some(Id(22)));

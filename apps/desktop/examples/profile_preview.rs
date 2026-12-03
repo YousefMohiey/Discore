@@ -998,7 +998,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 			) {
 				slash_demo::preview()
 			} else if page == "friends" {
-				test_support::friends_demo_state()
+				if std::env::args().any(|arg| arg == "--active-now") {
+					test_support::active_now_demo_state()
+				} else {
+					test_support::friends_demo_state()
+				}
 			} else {
 				test_support::demo_state()
 			};

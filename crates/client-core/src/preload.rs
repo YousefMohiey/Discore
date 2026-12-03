@@ -196,6 +196,8 @@ pub struct Preload {
 	pub(crate) retry: Option<Command>,
 	/// The same for a profile card.
 	pub(crate) profile_retry: Option<Command>,
+	/// The open profile already used its one automatic retry for a transient failure.
+	pub(crate) profile_retried: bool,
 }
 
 /// Where a preload's result goes.
@@ -225,6 +227,7 @@ impl State {
 	pub fn interrupt_preloads(&mut self) {
 		self.preload.retry = None;
 		self.preload.profile_retry = None;
+		self.preload.profile_retried = false;
 		self.preload.conversations.interrupt();
 		self.preload.profiles.interrupt();
 	}

@@ -281,7 +281,6 @@ pub(crate) fn server_tag(
 pub enum Action {
 	Edit,
 	Close,
-	Retry,
 	/// Explicitly submitted text from the profile footer; the DM may need creating first.
 	SendMessage {
 		user: User,
@@ -4110,18 +4109,10 @@ fn card_view(
 					.show(ui, |ui| {
 						ui.set_width(ui.available_width());
 						ui.spacing_mut().item_spacing = vec2(6.0, 3.0);
-						if view.is_some_and(|v| v.error.is_some())
-							|| data.is_some_and(|data| data.limited)
-						{
-							design::notice(
-								ui,
-								design::Level::Warning,
-								&crate::i18n::translate(
-									"profiles-show-unable-to-load-parts-of-profile",
-								),
-							);
-							ui.add_space(6.0);
-						}
+						// A partial payload is normal: Discord withholds optional sections
+						// (connections, mutuals, some badges) instead of failing the profile.
+						// Missing details simply stay off the card, and transient failures are
+						// retried once in the client core, so no warning needs to cover them.
 						let display = data
 							.and_then(|p| {
 								p.guild
@@ -4334,6 +4325,19 @@ fn card_view(
 								}
 							});
 						}
+						// Discord puts the game a person is playing directly under their name,
+						// above mutuals and other details.
+						if !full && !activities.is_empty() {
+							ui.add_space(6.0);
+							activity_list(
+								ui,
+								egui::Id::unique(("profile-activity", user.id, docked)),
+								activities,
+								avatars,
+								state.demo,
+								(theme.chip, theme.muted),
+							);
+						}
 						if let Some(data) = data.filter(|data| {
 							!full
 								&& !own && (!data.mutual_guilds.is_empty()
@@ -4392,17 +4396,7 @@ fn card_view(
 						// on screen without a placeholder or spinner (owner decision).
 						let pending =
 							!user.webhook && data.is_none() && view.is_none_or(|view| view.loading);
-						if let Some(error) = view.and_then(|v| v.error) {
-							ui.add_space(4.0);
-							if ui
-								.small_button(crate::i18n::translate("profiles-show-retry-profile"))
-								.on_hover_text(error)
-								.clicked()
-							{
-								action = Some(Action::Retry);
-							}
-						}
-						if data.is_some() || pending || !activities.is_empty() || spot.is_some() {
+						if data.is_some() || pending || spot.is_some() {
 							if full {
 								ui.add_space(8.0);
 							} else {
@@ -4421,21 +4415,7 @@ fn card_view(
 								ui.spacing_mut().item_spacing.y = 4.0;
 								let body = if full { 15.0 } else { 13.0 };
 								let mut sections = 0;
-								if !full && !activities.is_empty() {
-									sections += 1;
-									activity_list(
-										ui,
-										egui::Id::unique(("profile-activity", user.id, docked)),
-										activities,
-										avatars,
-										state.demo,
-										(theme.chip, theme.muted),
-									);
-								}
 								if !full && let Some(spot) = &spot {
-									if !activities.is_empty() {
-										ui.add_space(4.0);
-									}
 									sections += 1;
 									if let Some(picked) = voice_card(
 										ui,

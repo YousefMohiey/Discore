@@ -541,6 +541,7 @@ impl State {
 				error: None,
 				data: Some(data.clone()),
 			});
+			self.preload.profile_retried = false;
 			return None;
 		}
 		let allowed = !self.demo
@@ -557,6 +558,7 @@ impl State {
 				.then_some("Profile unavailable while disconnected or outside this session"),
 			data: None,
 		});
+		self.preload.profile_retried = false;
 		// A card whose profile is already being preloaded waits for that response instead.
 		(allowed
 			&& !self
@@ -669,6 +671,7 @@ impl State {
 				preload::Arrival::Adopted(_, false) | preload::Arrival::Drop => return,
 			}
 		}
+		let mut retry = false;
 		let Some(view) = self
 			.profile
 			.as_mut()
@@ -676,6 +679,9 @@ impl State {
 		else {
 			return;
 		};
+		// Only the first outcome for this card may retry without asking the viewer.
+		let first = !self.preload.profile_retried;
+		self.preload.profile_retried = true;
 		view.loading = false;
 		match result {
 			Ok(data) if accepts(user, guild, &data) => {
@@ -685,17 +691,26 @@ impl State {
 				self.profile_cache.insert(user, guild, data, Instant::now());
 			}
 			Ok(_) => {
-				view.error = Some("Profile response was invalid or too large");
+				// A malformed body is usually a truncated read; ask once more quietly
+				// before falling back to the identity the card already knows.
+				retry = first;
+				view.error = (!retry).then_some("Profile response was invalid or too large");
 				view.data = None;
+				view.loading = retry;
 			}
 			Err(failure) => {
-				view.error = Some(if failure == Failure::Capacity {
+				retry = first && matches!(failure, Failure::Network | Failure::Protocol);
+				view.error = (!retry).then_some(if failure == Failure::Capacity {
 					"Profile request or response exceeded safe capacity"
 				} else {
 					failure.label()
 				});
 				view.data = None;
+				view.loading = retry;
 			}
+		}
+		if retry {
+			self.preload.profile_retry = Some(self.profile_command(user, guild, request));
 		}
 	}
 }
@@ -955,6 +970,33 @@ mod tests {
 			state
 				.preload_profile(None, Some((Id(4), None)), now)
 				.is_none()
+		);
+	}
+	#[test]
+	fn a_transient_profile_failure_is_retried_once_without_a_prompt() {
+		let now = Instant::now();
+		let mut state = own_state();
+		let Some(Command::Profile { request, .. }) = state.request_profile_at(Id(2), None, now)
+		else {
+			panic!("profile request");
+		};
+		state.apply_profile(Id(2), None, request, Err(Failure::Network));
+		let view = state.profile.as_ref().expect("open card");
+		assert!(view.loading && view.error.is_none());
+		assert!(
+			matches!(
+				state.take_preload_retries().next(),
+				Some(Command::Profile { .. })
+			),
+			"a transient failure asks again silently"
+		);
+
+		state.apply_profile(Id(2), None, request, Err(Failure::Network));
+		let view = state.profile.as_ref().expect("open card");
+		assert!(!view.loading && view.error.is_some());
+		assert!(
+			state.take_preload_retries().next().is_none(),
+			"only one automatic retry per open card"
 		);
 	}
 	fn own_state() -> State {

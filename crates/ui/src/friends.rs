@@ -574,14 +574,25 @@ impl MessagingUi {
 					});
 				}
 			} else if let Some(activity) = member.activity.clone() {
-				activities.push(ActiveNowActivity {
-					activity,
-					members: vec![member],
+				// Friends sharing one game share one card, as Discord lists them together.
+				let same = activities.iter_mut().find(|group| {
+					group.activity.kind == activity.kind
+						&& group.activity.name == activity.name
+						&& group.activity.image.as_ref().map(|image| image.key())
+							== activity.image.as_ref().map(|image| image.key())
 				});
+				if let Some(group) = same {
+					group.members.push(member);
+				} else {
+					activities.push(ActiveNowActivity {
+						activity,
+						members: vec![member],
+					});
+				}
 			}
 		}
 		voices.sort_by_key(|a| std::cmp::Reverse(a.members.len()));
-		ui.spacing_mut().item_spacing.y = 14.0;
+		ui.spacing_mut().item_spacing.y = 16.0;
 		for group in &voices {
 			self.active_now_voice_card(ui, state, commands, group);
 		}
@@ -630,6 +641,9 @@ impl MessagingUi {
 			let height = 66.0 + 56.0;
 			let (rect, response) =
 				ui.allocate_exact_size(vec2(width, height), egui::Sense::hover());
+			// See active_now_activity_card: keep positioned children off the panel cursor.
+			let mut card_ui = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+			let ui = &mut card_ui;
 			let hover = ui.ctx().animate_bool_with_time(
 				ui.scope_id()
 					.with(("active-now-voice-hover", first.user.id)),
@@ -931,6 +945,9 @@ impl MessagingUi {
 		let bottom_pad = 10.0;
 		let height = header_height + gap + preview_height + bottom_pad;
 		let (rect, response) = ui.allocate_exact_size(vec2(width, height), egui::Sense::click());
+		// See active_now_activity_card: keep positioned children off the panel cursor.
+		let mut card_ui = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+		let ui = &mut card_ui;
 		let hover = ui.ctx().animate_bool_with_time(
 			ui.scope_id()
 				.with(("active-now-stream-hover", member.user.id)),
@@ -1077,6 +1094,10 @@ impl MessagingUi {
 		let spotify = activity.kind == 2;
 		let height = 66.0 + 56.0;
 		let (rect, response) = ui.allocate_exact_size(vec2(width, height), egui::Sense::click());
+		// Positioned artwork and badges below allocate space on their own. Draw the card in a
+		// child so those allocations cannot rewind the panel's cursor over the next card.
+		let mut card_ui = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+		let ui = &mut card_ui;
 		let hover = ui.ctx().animate_bool_with_time(
 			ui.scope_id()
 				.with(("active-now-activity-hover", first.user.id)),
@@ -1136,10 +1157,14 @@ impl MessagingUi {
 		let names = active_now_names(state, group.members.iter());
 		let subtitle = if spotify {
 			crate::i18n::translate("profiles-activity-card-listening-to-spotify")
-		} else if let Some(elapsed) = active_now_elapsed(activity) {
-			format!("{} – {elapsed}", activity.name)
 		} else {
-			activity.name.clone()
+			// Discord names the verb ("Playing X") under the person, not the bare game.
+			let summary = profiles::subtitle(None, std::slice::from_ref(activity))
+				.unwrap_or_else(|| activity.name.clone());
+			match active_now_elapsed(activity) {
+				Some(elapsed) => format!("{summary} – {elapsed}"),
+				None => summary,
+			}
 		};
 		let text_left = header.left() + 56.0;
 		let text_width = ((small_art.left() - 8.0) - text_left).max(24.0);
