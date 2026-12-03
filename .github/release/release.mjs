@@ -35,6 +35,9 @@ if (plan && channel === 'production') {
     [require.resolve('@semantic-release/git'), {
       assets: ['Cargo.toml', 'Cargo.lock', 'fuzz/Cargo.lock'],
       message: 'chore(release): ${nextRelease.version} [skip ci]',
+      // Keep release commits on the maintainer's account instead of semantic-release-bot.
+      author: 'Yousef Mohiey <264216627+YousefMohiey@users.noreply.github.com>',
+      committer: 'Yousef Mohiey <264216627+YousefMohiey@users.noreply.github.com>',
     }],
     [require.resolve('@semantic-release/github'), {
       assets: ['release-assets/*'],
