@@ -648,8 +648,8 @@ impl MessagingUi {
 		}
 		channel_marks::paint(ui.painter(), access, row, glyph, text_color, !locked);
 		let marks = channel_marks::trailing(access);
-		// Discord shows how many people are connected before this device joins. Count each
-		// account once even when a stale stream row and a voice row both name the streamer.
+		// The user-limit pill counts each account once even when a stale stream row and a
+		// voice row both name the streamer.
 		let people = state
 			.voice
 			.roster
@@ -661,15 +661,9 @@ impl MessagingUi {
 		let occupancy = channel.user_limit.map(|limit| (people, limit));
 		let limit_width = if occupancy.is_some() { 56.0 } else { 0.0 };
 		let elapsed_width = if elapsed.is_some() { 64.0 } else { 0.0 };
-		let people_width = if occupancy.is_none() && people > 0 {
-			20.0
-		} else {
-			0.0
-		};
 		let badge_width = if count > 0 { 34.0 } else { 0.0 };
 		let name_width =
-			(row.width() - 40.0 - limit_width - elapsed_width - people_width - badge_width - marks)
-				.max(10.0);
+			(row.width() - 40.0 - limit_width - elapsed_width - badge_width - marks).max(10.0);
 		let mut name_job = egui::text::LayoutJob::simple_singleline(
 			channel.name.clone(),
 			egui::FontId::new(15.0, design::medium_family(ui.ctx())),
@@ -701,16 +695,6 @@ impl MessagingUi {
 				elapsed,
 				egui::FontId::monospace(11.0),
 				text_color,
-			);
-		}
-		if people_width > 0.0 {
-			ui.painter().text(
-				row.right_center()
-					- egui::vec2(8.0 + marks + limit_width + elapsed_width + badge_width, 0.0),
-				egui::Align2::RIGHT_CENTER,
-				people.to_string(),
-				egui::FontId::proportional(12.0),
-				colors.muted,
 			);
 		}
 		if count > 0 {
@@ -5496,7 +5480,7 @@ fn stage_participants(state: &State, channel: Id) -> Vec<RosterEntry> {
 		.active
 		.as_ref()
 		.filter(|call| call.channel == channel);
-	let mut entries: Vec<_> = if let Some(call) = call.filter(|call| call.guild.is_none()) {
+	let entries: Vec<_> = if let Some(call) = call.filter(|call| call.guild.is_none()) {
 		call.participants
 			.iter()
 			.map(|participant| RosterEntry {
@@ -5515,6 +5499,21 @@ fn stage_participants(state: &State, channel: Id) -> Vec<RosterEntry> {
 			.cloned()
 			.collect()
 	};
+	// Collapse a duplicate voice/stream row for the same account before the stage lays out.
+	let mut unique: Vec<RosterEntry> = Vec::with_capacity(entries.len());
+	for entry in entries {
+		if let Some(existing) = unique
+			.iter_mut()
+			.find(|known| known.participant.user == entry.participant.user)
+		{
+			if entry.participant.streaming {
+				*existing = entry;
+			}
+		} else {
+			unique.push(entry);
+		}
+	}
+	let mut entries = unique;
 	if call.is_some_and(|call| call.guild.is_none() && call.phase != Phase::Failed)
 		&& let Some(conversation) = state.channel(channel)
 	{

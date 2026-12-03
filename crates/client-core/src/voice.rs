@@ -1431,13 +1431,28 @@ impl ClientState {
 		if let Some(call) = &mut self.voice.active
 			&& call.guild.is_some()
 		{
-			call.participants = self
+			// A stream state can arrive twice for one account; keep one entry and prefer the
+			// streaming copy so the call stage never draws the same person twice.
+			let mut participants: Vec<Participant> = Vec::new();
+			for participant in self
 				.voice
 				.roster
 				.iter()
 				.filter(|r| r.channel == call.channel)
 				.map(|r| r.participant)
-				.collect();
+			{
+				if let Some(existing) = participants
+					.iter_mut()
+					.find(|known| known.user == participant.user)
+				{
+					if participant.streaming {
+						*existing = participant;
+					}
+				} else {
+					participants.push(participant);
+				}
+			}
+			call.participants = participants;
 			if let Some(own) = call
 				.participants
 				.iter()

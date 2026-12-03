@@ -630,13 +630,8 @@ impl MessagingUi {
 			.iter()
 			.filter(|member| member.streaming)
 			.collect();
-		// Discord counts every friend in the channel, including a streamer who also gets
-		// their own preview card below.
-		let members: Vec<&ActiveNowUser> = if regular.is_empty() {
-			Vec::new()
-		} else {
-			group.members.iter().collect()
-		};
+		// A streamer gets one stream card below, not a second appearance in the channel card.
+		let members = regular;
 		if let Some(first) = members.first() {
 			let height = 66.0 + 56.0;
 			let (rect, response) =
