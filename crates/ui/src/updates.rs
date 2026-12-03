@@ -14,6 +14,8 @@ pub struct LogEntry {
 pub struct Updates {
 	pub auto_update: bool,
 	pub nightly: bool,
+	/// The release channel was picked explicitly; legacy preferences had no such choice.
+	pub release_channel_chosen: bool,
 	pub status: String,
 	pub busy: bool,
 	pub available: bool,
@@ -38,7 +40,8 @@ impl Default for Updates {
 	fn default() -> Self {
 		Self {
 			auto_update: false,
-			nightly: true,
+			nightly: false,
+			release_channel_chosen: false,
 			status: "Updates have not been checked yet.".into(),
 			busy: false,
 			available: false,
@@ -417,6 +420,7 @@ impl MessagingUi {
 					);
 				});
 				design::card_divider(ui);
+				let channel = self.updates.nightly;
 				design::row(
 					ui,
 					"updates-update-settings-release-channel",
@@ -449,6 +453,9 @@ impl MessagingUi {
 							});
 					},
 				);
+				if self.updates.nightly != channel {
+					self.updates.release_channel_chosen = true;
+				}
 				if !demo {
 					if self.updates.flatpak {
 						design::hint(

@@ -90,6 +90,8 @@ pub struct AppPreferences {
 	pub notifications_enabled: bool,
 	pub auto_update: bool,
 	pub update_nightly: bool,
+	/// The release channel was chosen explicitly; older preferences used the legacy default.
+	pub release_channel_chosen: bool,
 	pub notification_options: model::notification_preferences::Device,
 	pub show_hidden_channels: bool,
 	/// Keep custom emoji that need Nitro out of suggestions and lock them in the picker.
@@ -174,7 +176,8 @@ impl Default for AppPreferences {
 			language: None,
 			notifications_enabled: true,
 			auto_update: false,
-			update_nightly: true,
+			update_nightly: false,
+			release_channel_chosen: false,
 			notification_options: Default::default(),
 			show_hidden_channels: false,
 			hide_nitro_emojis: false,

@@ -50,6 +50,7 @@ impl Settings {
 			notifications_enabled: ui.notifications_enabled,
 			auto_update: ui.updates.auto_update,
 			update_nightly: ui.updates.nightly,
+			release_channel_chosen: ui.updates.release_channel_chosen,
 			notification_options: ui.notification_options,
 			show_hidden_channels: ui.show_hidden_channels,
 			hide_nitro_emojis: ui.hide_nitro_emojis,
@@ -110,7 +111,11 @@ impl Settings {
 		ui::i18n::set_current(ui.language);
 		ui.notifications_enabled = value.notifications_enabled;
 		ui.updates.auto_update = value.auto_update;
-		ui.updates.nightly = value.update_nightly;
+		// Preferences written before the channel was an explicit choice kept the legacy
+		// nightly default. Nightly builds are no longer published, so those installs move
+		// to stable instead of reporting that no release exists on their channel.
+		ui.updates.release_channel_chosen = value.release_channel_chosen;
+		ui.updates.nightly = value.update_nightly && value.release_channel_chosen;
 		ui.notification_options = value.notification_options;
 		ui.show_hidden_channels = value.show_hidden_channels;
 		ui.hide_nitro_emojis = value.hide_nitro_emojis;
